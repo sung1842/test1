@@ -1,6 +1,7 @@
 /**
  * Supabase 가짜 후보자 프로필 시드 스크립트
- * 실행: node scripts/seed-profiles.mjs
+ * 실행: node --env-file=.env.local scripts/seed-profiles.mjs   (Node 20.6+)
+ *   .env.local 에 NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SEED_PASSWORD 가 있어야 합니다.
  *
  * 동작:
  *  1. Supabase Auth signUp → auth.users + 트리거로 profiles 자동 생성
@@ -10,9 +11,14 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = "https://REMOVED_PROJECT_REF.supabase.co";
-const SUPABASE_ANON_KEY = "REMOVED_PUBLISHABLE_KEY";
-const SEED_PASSWORD = "REMOVED_PASSWORD";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SEED_PASSWORD = process.env.SEED_PASSWORD; // 시드 계정 공통 비밀번호 (.env.local 에서 설정)
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SEED_PASSWORD) {
+  throw new Error(
+    "NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY / SEED_PASSWORD 가 필요합니다. node --env-file=.env.local scripts/seed-profiles.mjs 로 실행하세요."
+  );
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
